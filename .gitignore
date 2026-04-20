@@ -1,0 +1,13 @@
+# IDE 配置（不需要上传）
+.idea/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 重复的图片文件
+cat1.PNG
+cat2.PNG
+
+# 数据文件（可选）
+data/todo_data.json
+lang.json
