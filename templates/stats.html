@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="p-8 md:p-12 max-w-7xl mx-auto w-full">
+
+  <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-12 gap-8">
+    <div class="space-y-3">
+      <span class="text-primary font-black tracking-[0.3em] text-[11px] uppercase">{{ t('your_journey') }}</span>
+      <h2 class="text-4xl md:text-6xl font-extrabold text-on-surface tracking-tight leading-[1.05]">
+        {{ t('zaza_proud_line1') }}<br>
+        <span class="text-primary">{{ t('zaza_proud_line2') }}</span>
+      </h2>
+      <p id="hero-sub" class="text-on-surface-variant text-base md:text-lg max-w-md leading-relaxed">
+        </p>
+    </div>
+
+    <div class="relative group hidden md:block">
+      <div class="glass-card p-4 rounded-2xl shadow-xl border border-white/40 absolute -top-4 -left-44 max-w-[200px] transform -rotate-3 group-hover:rotate-0 transition-transform z-20">
+        <p class="text-primary font-bold text-sm">{{ t('purr_fect') }}</p>
+      </div>
+      <div class="relative">
+        <div class="absolute inset-0 bg-primary-container/20 rounded-full blur-3xl animate-pulse"></div>
+        <img src="{{ url_for('static', filename='lucky.png') }}"
+             class="w-40 h-40 object-contain drop-shadow-2xl relative z-10 animate-float"
+             alt="Zaza proud">
+      </div>
+    </div>
+  </div>
+
+  <div id="no-data-state" class="hidden bg-surface-container-low rounded-3xl p-16 text-center border-2 border-dashed border-on-surface/10">
+    <div class="w-20 h-20 mx-auto bg-white rounded-3xl flex items-center justify-center text-primary mb-6 shadow-sm">
+      <i data-lucide="bar-chart-2" class="w-10 h-10"></i>
+    </div>
+    <p class="text-lg font-bold text-on-surface mb-2">{{ t('no_data') }}</p>
+    <a href="{{ url_for('todo_page') }}"
+       class="inline-flex items-center gap-2 mt-4 bg-primary text-white px-6 py-3 rounded-full font-bold text-sm shadow-lg shadow-primary/20 hover:scale-105 transition-transform">
+      <i data-lucide="plus" class="w-4 h-4" stroke-width="3"></i>
+      Add a Task
+    </a>
+  </div>
+
+  <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+    <div class="md:col-span-2 lg:col-span-2 bg-white rounded-3xl p-8 md:p-10 shadow-xl shadow-on-surface/5 border border-on-surface/5">
+      <div class="flex justify-between items-start mb-8">
+        <div>
+          <h3 class="text-2xl font-black tracking-tight text-on-surface">{{ t('daily_trend') }}</h3>
+          <p class="text-sm text-on-surface-variant font-medium mt-1">Daily task completion trend</p>
+        </div>
+        <div class="bg-primary/10 text-primary px-3 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1">
+          <i data-lucide="trending-up" class="w-3 h-3"></i>
+          Today
+        </div>
+      </div>
+      <div class="relative h-64">
+        <canvas id="daily-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-primary to-primary-container rounded-3xl p-8 md:p-10 text-white flex flex-col justify-between shadow-2xl shadow-primary/30 relative overflow-hidden">
+      <i data-lucide="award" class="absolute -right-6 -bottom-6 w-40 h-40 opacity-10"></i>
+      <div>
+        <h3 class="text-[11px] font-black uppercase tracking-[0.2em] opacity-80">{{ t('current_streak') }}</h3>
+        <div class="flex items-baseline gap-2 mt-4">
+          <span id="streak-days" class="text-6xl font-black tracking-tighter timer-text">0</span>
+          <span class="text-lg font-bold opacity-80">{{ t('days') }}</span>
+        </div>
+      </div>
+      <p class="text-sm font-medium opacity-90 leading-relaxed relative z-10 mt-4">
+        <span id="streak-msg">{{ t('streak_default') }}</span>
+      </p>
+    </div>
+
+    <div class="bg-surface-container-low rounded-3xl p-8 flex flex-col justify-center gap-6 shadow-sm border border-on-surface/5 hover:bg-white hover:shadow-xl transition-all group">
+      <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-primary shadow-lg shadow-on-surface/5 group-hover:scale-110 transition-transform">
+        <i data-lucide="timer" class="w-7 h-7" stroke-width="2.5"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-on-surface-variant font-black uppercase tracking-wider">{{ t('total_focus_time') }}</p>
+        <h4 class="text-3xl font-black text-on-surface tracking-tight mt-1">
+          <span id="total-focus" class="timer-text">0</span>
+          <span class="text-xs font-bold text-on-surface-variant/40 ml-1">{{ t('minutes_short') }}</span>
+        </h4>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-8 shadow-xl shadow-on-surface/5 border border-on-surface/5 flex flex-col justify-center">
+      <p class="text-[11px] text-on-surface-variant font-black uppercase tracking-wider mb-2">{{ t('complete_rate') }}</p>
+      <div class="flex items-baseline gap-2">
+        <span id="complete-rate" class="text-5xl font-black text-primary tracking-tight timer-text">0%</span>
+      </div>
+      <div class="mt-4 text-xs text-on-surface-variant/70">
+        <span id="done-count" class="font-black text-on-surface">0</span> /
+        <span id="total-count">0</span> {{ t('task') }}
+      </div>
+    </div>
+
+    <div class="md:col-span-1 lg:col-span-2 bg-white rounded-3xl p-8 md:p-10 shadow-xl shadow-on-surface/5 border border-on-surface/5 relative overflow-hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-black tracking-tight text-on-surface">{{ t('tag_distribute') }}</h3>
+        <i data-lucide="pie-chart" class="w-5 h-5 text-primary-container"></i>
+      </div>
+      <div class="flex flex-col md:flex-row items-center gap-8">
+        <div class="relative w-40 h-40 flex-shrink-0">
+          <canvas id="tag-chart"></canvas>
+        </div>
+        <div id="tag-legend" class="flex flex-col gap-2 flex-1 w-full"></div>
+      </div>
+    </div>
+
+    <div class="md:col-span-2 lg:col-span-4 bg-surface-container-low rounded-3xl p-8 md:p-10 shadow-sm border border-on-surface/5">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-black tracking-tight text-on-surface">{{ t('focus_top') }}</h3>
+        <i data-lucide="trophy" class="w-5 h-5 text-primary"></i>
+      </div>
+      <div id="focus-top-list" class="flex flex-col gap-3"></div>
+      <p id="no-focus-data" class="hidden text-center text-on-surface-variant/50 py-8 italic text-sm">
+        {{ t('no_focus_sessions') }}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const TAG_LABELS = {
+  "工作": "{{ t('工作') }}",
+  "学习": "{{ t('学习') }}",
+  "生活": "{{ t('生活') }}",
+};
+const TAG_COLORS = {
+  "工作": '#9b4500',
+  "学习": '#ff914d',
+  "生活": '#4a8c5c',
+};
+
+fetch('/api/stats-data').then(r => r.json()).then(data => {
+
+  if (data.total === 0) {
+    document.getElementById('stats-grid').classList.add('hidden');
+    document.getElementById('no-data-state').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  document.getElementById('total-focus').textContent = data.total_focus;
+  document.getElementById('complete-rate').textContent = data.rate;
+  document.getElementById('done-count').textContent = data.done;
+  document.getElementById('total-count').textContent = data.total;
+
+  const dateKeys = Object.keys(data.daily).sort();
+  let streak = 0;
+  if (dateKeys.length > 0) {
+    const today = new Date().toISOString().slice(0, 10);
+    let cursor = new Date();
+    while (true) {
+      const key = cursor.toISOString().slice(0, 10);
+      if (data.daily[key] && data.daily[key] > 0) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else if (key === today) {
+        cursor.setDate(cursor.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+  }
+  document.getElementById('streak-days').textContent = streak;
+  const streakMsgs = {
+    week: "{{ t('streak_week') }}",
+    three: "{{ t('streak_3') }}",
+  };
+  if (streak >= 7) {
+    document.getElementById('streak-msg').textContent = streakMsgs.week;
+  } else if (streak >= 3) {
+    document.getElementById('streak-msg').textContent = streakMsgs.three;
+  }
+
+  document.getElementById('hero-sub').innerHTML =
+    `You've completed <span class="text-primary font-bold">${data.done}</span> tasks and focused <span class="text-primary font-bold">${data.total_focus}</span> minutes. Keep that rhythm going!`;
+
+  const dates = Object.keys(data.daily);
+  const counts = Object.values(data.daily);
+  if (dates.length > 0) {
+    new Chart(document.getElementById('daily-chart'), {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: "{{ t('task_count') }}",
+          data: counts,
+          borderColor: '#9b4500',
+          backgroundColor: 'rgba(255, 145, 77, 0.15)',
+          borderWidth: 3,
+          pointRadius: 5,
+          pointBackgroundColor: '#9b4500',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, color: '#56433980' }, grid: { color: '#ede7e0' } },
+          x: { ticks: { color: '#56433980' }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const tagKeys = Object.keys(data.tags);
+  if (tagKeys.length > 0) {
+    new Chart(document.getElementById('tag-chart'), {
+      type: 'doughnut',
+      data: {
+        labels: tagKeys.map(k => TAG_LABELS[k] || k),
+        datasets: [{
+          data: tagKeys.map(k => data.tags[k]),
+          backgroundColor: tagKeys.map(k => TAG_COLORS[k] || '#ccc'),
+          borderWidth: 3,
+          borderColor: '#fff',
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    const legendHtml = tagKeys.map(k => {
+      const count = data.tags[k];
+      const pct = Math.round((count / data.total) * 100);
+      return `
+        <div class="flex items-center justify-between bg-surface-container-low rounded-2xl px-4 py-3 border border-on-surface/5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full" style="background: ${TAG_COLORS[k] || '#ccc'}"></span>
+            <span class="text-sm font-bold text-on-surface">${TAG_LABELS[k] || k}</span>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-black text-on-surface">${count}</span>
+            <span class="text-[11px] text-on-surface-variant/60 ml-1">(${pct}%)</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('tag-legend').innerHTML = legendHtml;
+  }
+
+  if (data.focus_top.length > 0) {
+    const topHtml = data.focus_top.map((row, i) => {
+      const tagColor = TAG_COLORS[row.tag] || '#ccc';
+      const rank = i + 1;
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      return `
+        <div class="bg-white p-4 rounded-2xl flex items-center gap-4 border border-transparent hover:border-primary/20 transition-all shadow-sm">
+          <div class="w-10 h-10 bg-surface-container-low rounded-xl flex items-center justify-center text-lg font-black flex-shrink-0">
+            ${medal}
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-on-surface truncate">${row.text}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="w-2 h-2 rounded-full" style="background: ${tagColor}"></span>
+              <span class="text-[11px] text-on-surface-variant/60 font-medium">${TAG_LABELS[row.tag] || row.tag}</span>
+            </div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="text-lg font-black text-primary timer-text">${row.mins}</div>
+            <div class="text-[10px] text-on-surface-variant/60 font-bold uppercase tracking-wider">{{ t('minutes_short') }}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('focus-top-list').innerHTML = topHtml;
+  } else {
+    document.getElementById('no-focus-data').classList.remove('hidden');
+  }
+
+  if (window.lucide) lucide.createIcons();
+});
+</script>
+{% endblock %}
